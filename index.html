@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ascenso Magisterial — Simulador Oficial</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --black: #0e0e0e;
+      --white: #fafaf8;
+      --gray-100: #f4f4f2;
+      --gray-200: #e8e8e4;
+      --gray-400: #b0b0a8;
+      --gray-600: #6e6e68;
+      --accent: #1a1a18;
+      --success: #1a6b3a;
+      --success-bg: #edf7f1;
+      --danger: #8b2020;
+      --danger-bg: #fdf0f0;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--white);
+      color: var(--black);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, .serif { font-family: 'DM Serif Display', serif; }
+
+    /* ── UTILITIES ── */
+    .page { display: none; min-height: 100vh; }
+    .page.active { display: flex; flex-direction: column; }
+    .container { max-width: 480px; margin: 0 auto; padding: 0 24px; width: 100%; }
+    .container--wide { max-width: 900px; margin: 0 auto; padding: 0 24px; width: 100%; }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 8px; cursor: pointer; font-family: 'DM Sans', sans-serif;
+      font-size: 14px; font-weight: 500; border-radius: 6px;
+      transition: all 0.15s ease; text-decoration: none; border: none;
+    }
+    .btn--primary {
+      background: var(--black); color: var(--white);
+      padding: 13px 28px; width: 100%;
+    }
+    .btn--primary:hover { background: #2a2a28; transform: translateY(-1px); }
+    .btn--ghost {
+      background: transparent; color: var(--black);
+      border: 1px solid var(--gray-200); padding: 10px 20px;
+    }
+    .btn--ghost:hover { background: var(--gray-100); }
+    .btn--sm { font-size: 13px; padding: 8px 16px; }
+
+    /* ── INPUTS ── */
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+    .field label { font-size: 13px; font-weight: 500; color: var(--gray-600); letter-spacing: 0.03em; }
+    .field input {
+      padding: 12px 16px; border: 1px solid var(--gray-200);
+      border-radius: 6px; font-size: 15px; font-family: 'DM Sans', sans-serif;
+      background: var(--white); color: var(--black); outline: none;
+      transition: border-color 0.15s;
+    }
+    .field input:focus { border-color: var(--black); }
+    .error-msg { font-size: 12px; color: var(--danger); display: none; margin-top: -10px; margin-bottom: 8px; }
+
+    /* ══════════════════════════════════
+       PAGE: LANDING
+    ══════════════════════════════════ */
+    #page-landing {
+      background: var(--white);
+    }
+    .landing-nav {
+      padding: 24px 0;
+      border-bottom: 1px solid var(--gray-200);
+    }
+    .landing-nav .container--wide {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 18px; letter-spacing: -0.02em;
+    }
+    .logo span { font-style: italic; color: var(--gray-600); }
+
+    .hero {
+      padding: 80px 0 60px;
+      text-align: center;
+    }
+    .hero-tag {
+      display: inline-block;
+      font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--gray-600); border: 1px solid var(--gray-200);
+      padding: 5px 14px; border-radius: 100px; margin-bottom: 28px;
+    }
+    .hero h1 {
+      font-size: clamp(36px, 6vw, 56px);
+      line-height: 1.1; letter-spacing: -0.02em;
+      max-width: 620px; margin: 0 auto 20px;
+    }
+    .hero h1 em { font-style: italic; color: var(--gray-600); }
+    .hero p {
+      font-size: 17px; color: var(--gray-600);
+      max-width: 440px; margin: 0 auto 40px; line-height: 1.7;
+    }
+    .hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .hero-cta .btn--primary { width: auto; min-width: 180px; }
+
+    .stats-bar {
+      display: flex; justify-content: center; gap: 48px;
+      padding: 40px 0; border-top: 1px solid var(--gray-200);
+      border-bottom: 1px solid var(--gray-200); flex-wrap: wrap;
+    }
+    .stat-item { text-align: center; }
+    .stat-item .num { font-family: 'DM Serif Display', serif; font-size: 32px; }
+    .stat-item .lbl { font-size: 12px; color: var(--gray-600); margin-top: 2px; }
+
+    /* PLANES */
+    .plans-section { padding: 80px 0; }
+    .section-label {
+      font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--gray-600); text-align: center; margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: clamp(28px, 4vw, 38px); text-align: center;
+      letter-spacing: -0.02em; margin-bottom: 8px;
+    }
+    .section-sub {
+      font-size: 15px; color: var(--gray-600); text-align: center;
+      margin-bottom: 48px;
+    }
+    .plans-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .plan-card {
+      border: 1px solid var(--gray-200); border-radius: 12px;
+      padding: 28px 24px; cursor: pointer;
+      transition: all 0.2s ease; position: relative; overflow: hidden;
+      background: var(--white);
+    }
+    .plan-card:hover { border-color: var(--gray-400); transform: translateY(-2px); }
+    .plan-card.featured {
+      border: 2px solid var(--black);
+      background: var(--black); color: var(--white);
+    }
+    .plan-badge {
+      position: absolute; top: 16px; right: 16px;
+      font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+      background: var(--white); color: var(--black);
+      padding: 3px 10px; border-radius: 100px; font-weight: 500;
+    }
+    .plan-name { font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gray-600); margin-bottom: 12px; }
+    .plan-card.featured .plan-name { color: var(--gray-400); }
+    .plan-price { font-family: 'DM Serif Display', serif; font-size: 40px; line-height: 1; margin-bottom: 4px; }
+    .plan-period { font-size: 13px; color: var(--gray-600); margin-bottom: 24px; }
+    .plan-card.featured .plan-period { color: var(--gray-400); }
+    .plan-features { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .plan-features li {
+      font-size: 14px; display: flex; align-items: center; gap: 10px;
+      color: var(--gray-600);
+    }
+    .plan-card.featured .plan-features li { color: #ccc; }
+    .plan-features li::before {
+      content: ''; width: 16px; height: 16px; border-radius: 50%;
+      background: var(--gray-200); flex-shrink: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='8' viewBox='0 0 10 8'%3E%3Cpath d='M1 4l2.5 2.5L9 1' stroke='%230e0e0e' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: center;
+    }
+    .plan-card.featured .plan-features li::before {
+      background-color: #333;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='8' viewBox='0 0 10 8'%3E%3Cpath d='M1 4l2.5 2.5L9 1' stroke='%23ffffff' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    }
+    .plan-features li.locked { opacity: 0.4; }
+    .plan-features li.locked::before {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Crect x='2' y='4' width='6' height='5' rx='1' stroke='%23999' stroke-width='1.2' fill='none'/%3E%3Cpath d='M3.5 4V3a1.5 1.5 0 013 0v1' stroke='%23999' stroke-width='1.2' fill='none'/%3E%3C/svg%3E");
+    }
+    .plan-divider { border: none; border-top: 1px solid var(--gray-200); margin: 20px 0; }
+    .plan-card.featured .plan-divider { border-color: #333; }
+    .plan-cta {
+      margin-top: 24px; padding: 11px; border-radius: 6px; font-size: 14px;
+      font-weight: 500; font-family: 'DM Sans', sans-serif; cursor: pointer;
+      width: 100%; border: 1px solid var(--gray-200); background: transparent;
+      color: var(--black); transition: all 0.15s;
+    }
+    .plan-cta:hover { background: var(--gray-100); }
+    .plan-card.featured .plan-cta {
+      background: var(--white); color: var(--black); border-color: var(--white);
+    }
+    .plan-card.featured .plan-cta:hover { background: var(--gray-100); }
+
+    /* FOOTER LANDING */
+    .landing-footer {
+      padding: 32px 0; border-top: 1px solid var(--gray-200);
+      margin-top: auto; text-align: center;
+    }
+    .landing-footer p { font-size: 13px; color: var(--gray-600); }
+
+    /* ══════════════════════════════════
+       PAGE: AUTH (LOGIN / REGISTRO)
+    ══════════════════════════════════ */
+    #page-login, #page-registro {
+      background: var(--gray-100);
+    }
+    .auth-wrap {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      padding: 40px 24px;
+    }
+    .auth-card {
+      background: var(--white); border: 1px solid var(--gray-200);
+      border-radius: 16px; padding: 40px 36px; width: 100%; max-width: 420px;
+    }
+    .auth-logo { font-family: 'DM Serif Display', serif; font-size: 20px; margin-bottom: 32px; }
+    .auth-logo span { font-style: italic; color: var(--gray-600); }
+    .auth-title { font-family: 'DM Serif Display', serif; font-size: 26px; margin-bottom: 6px; }
+    .auth-sub { font-size: 14px; color: var(--gray-600); margin-bottom: 28px; }
+    .auth-divider {
+      display: flex; align-items: center; gap: 12px;
+      margin: 20px 0; font-size: 12px; color: var(--gray-400);
+    }
+    .auth-divider::before, .auth-divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--gray-200);
+    }
+    .auth-footer { font-size: 13px; color: var(--gray-600); text-align: center; margin-top: 20px; }
+    .auth-footer a { color: var(--black); font-weight: 500; cursor: pointer; }
+
+    /* Plan selected badge in registro */
+    .selected-plan-badge {
+      display: flex; align-items: center; justify-content: space-between;
+      border: 1px solid var(--gray-200); border-radius: 8px;
+      padding: 12px 16px; margin-bottom: 20px;
+    }
+    .selected-plan-badge .plan-info .name { font-size: 14px; font-weight: 500; }
+    .selected-plan-badge .plan-info .price { font-size: 12px; color: var(--gray-600); }
+    .selected-plan-badge .change-link { font-size: 12px; color: var(--gray-600); cursor: pointer; text-decoration: underline; }
+
+    /* ══════════════════════════════════
+       PAGE: DASHBOARD
+    ══════════════════════════════════ */
+    #page-dashboard { background: var(--gray-100); }
+    .dash-nav {
+      background: var(--white); border-bottom: 1px solid var(--gray-200);
+      padding: 16px 0;
+    }
+    .dash-nav .container--wide {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .dash-nav .logo { font-size: 16px; }
+    .dash-user { display: flex; align-items: center; gap: 10px; }
+    .dash-avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--black); color: var(--white);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 500;
+    }
+    .dash-username { font-size: 14px; font-weight: 500; }
+    .dash-plan-tag {
+      font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+      background: var(--gray-200); color: var(--gray-600);
+      padding: 3px 10px; border-radius: 100px;
+    }
+
+    .dash-content { padding: 36px 0 60px; flex: 1; }
+    .dash-greeting { margin-bottom: 28px; }
+    .dash-greeting .saludo { font-size: 13px; color: var(--gray-600); margin-bottom: 4px; }
+    .dash-greeting h2 { font-family: 'DM Serif Display', serif; font-size: 28px; }
+
+    .metrics-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px; margin-bottom: 32px;
+    }
+    .metric-card {
+      background: var(--white); border: 1px solid var(--gray-200);
+      border-radius: 10px; padding: 18px 20px;
+    }
+    .metric-card .lbl { font-size: 12px; color: var(--gray-600); margin-bottom: 6px; }
+    .metric-card .val { font-family: 'DM Serif Display', serif; font-size: 30px; }
+    .metric-card .sub { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
+
+    .dash-section-title {
+      font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--gray-600); margin-bottom: 14px;
+    }
+    .module-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+    .module-card {
+      background: var(--white); border: 1px solid var(--gray-200);
+      border-radius: 12px; padding: 22px; cursor: pointer;
+      transition: all 0.2s; position: relative; overflow: hidden;
+    }
+    .module-card:hover:not(.locked) { border-color: var(--black); transform: translateY(-1px); }
+    .module-card.locked { opacity: 0.5; cursor: not-allowed; }
+    .module-card .mod-icon {
+      width: 36px; height: 36px; border-radius: 8px;
+      background: var(--gray-100); display: flex; align-items: center;
+      justify-content: center; font-size: 18px; margin-bottom: 14px;
+    }
+    .module-card h3 { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+    .module-card p { font-size: 13px; color: var(--gray-600); line-height: 1.5; }
+    .module-card .mod-tag {
+      display: inline-block; margin-top: 14px;
+      font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+      background: var(--gray-100); color: var(--gray-600);
+      padding: 3px 10px; border-radius: 100px;
+    }
+    .module-card.locked .lock-badge {
+      position: absolute; top: 14px; right: 14px;
+      font-size: 10px; background: var(--gray-200); color: var(--gray-600);
+      padding: 2px 8px; border-radius: 100px; letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* Historial */
+    .historial { margin-top: 32px; }
+    .historial-list { display: flex; flex-direction: column; gap: 8px; }
+    .historial-item {
+      background: var(--white); border: 1px solid var(--gray-200);
+      border-radius: 10px; padding: 14px 18px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .historial-item .info .titulo { font-size: 14px; font-weight: 500; }
+    .historial-item .info .fecha { font-size: 12px; color: var(--gray-600); margin-top: 2px; }
+    .historial-item .puntaje { font-family: 'DM Serif Display', serif; font-size: 22px; }
+    .historial-item .puntaje.aprobado { color: var(--success); }
+    .historial-item .puntaje.reprobado { color: var(--danger); }
+
+    /* ══════════════════════════════════
+       PAGE: SIMULACRO
+    ══════════════════════════════════ */
+    #page-simulacro { background: var(--white); }
+    .sim-header {
+      border-bottom: 1px solid var(--gray-200);
+      padding: 16px 0; position: sticky; top: 0;
+      background: var(--white); z-index: 10;
+    }
+    .sim-header .container--wide {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .sim-info { display: flex; align-items: center; gap: 16px; }
+    .sim-info .sim-title { font-size: 14px; font-weight: 500; }
+    .sim-progress-text { font-size: 13px; color: var(--gray-600); }
+    .timer-box {
+      background: var(--black); color: var(--white);
+      padding: 8px 18px; border-radius: 6px;
+      font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums;
+      letter-spacing: 0.05em;
+    }
+    .timer-box.urgent { background: var(--danger); }
+    .progress-strip {
+      height: 2px; background: var(--gray-200);
+      position: sticky; top: 57px; z-index: 9;
+    }
+    .progress-fill { height: 100%; background: var(--black); transition: width 0.3s; }
+
+    .sim-body { padding: 48px 0 80px; }
+    .question-area { max-width: 680px; margin: 0 auto; padding: 0 24px; }
+    .q-number { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gray-400); margin-bottom: 16px; }
+    .q-text { font-size: 18px; line-height: 1.7; margin-bottom: 32px; font-weight: 400; }
+    .options-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 40px; }
+    .option-btn {
+      display: flex; align-items: flex-start; gap: 14px;
+      border: 1px solid var(--gray-200); border-radius: 10px;
+      padding: 16px 20px; cursor: pointer; background: var(--white);
+      text-align: left; font-family: 'DM Sans', sans-serif;
+      font-size: 15px; color: var(--black); transition: all 0.15s;
+      line-height: 1.5;
+    }
+    .option-btn:hover { border-color: var(--gray-400); background: var(--gray-100); }
+    .option-btn.selected { border-color: var(--black); border-width: 2px; background: var(--gray-100); }
+    .option-btn .opt-letter {
+      width: 26px; height: 26px; border-radius: 50%;
+      border: 1px solid var(--gray-400); display: flex; align-items: center;
+      justify-content: center; font-size: 12px; font-weight: 500;
+      flex-shrink: 0; margin-top: 1px; transition: all 0.15s;
+    }
+    .option-btn.selected .opt-letter {
+      background: var(--black); color: var(--white); border-color: var(--black);
+    }
+    .sim-nav {
+      display: flex; justify-content: space-between; align-items: center;
+      max-width: 680px; margin: 0 auto; padding: 0 24px;
+    }
+    .sim-nav .btn--primary { width: auto; min-width: 140px; }
+
+    /* ══════════════════════════════════
+       PAGE: RESULTADO
+    ══════════════════════════════════ */
+    #page-resultado { background: var(--white); }
+    .resultado-wrap { flex: 1; display: flex; flex-direction: column; padding: 60px 24px; }
+    .resultado-header { text-align: center; margin-bottom: 48px; }
+    .resultado-header .tag {
+      font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--gray-600); border: 1px solid var(--gray-200);
+      padding: 5px 14px; border-radius: 100px; display: inline-block; margin-bottom: 20px;
+    }
+    .score-big { font-family: 'DM Serif Display', serif; font-size: 80px; line-height: 1; margin-bottom: 8px; }
+    .score-label { font-size: 15px; color: var(--gray-600); }
+    .resultado-msg {
+      max-width: 440px; margin: 20px auto 0;
+      padding: 16px 20px; border-radius: 10px; font-size: 14px;
+      line-height: 1.6; text-align: center;
+    }
+    .resultado-msg.aprobado { background: var(--success-bg); color: var(--success); }
+    .resultado-msg.reprobado { background: var(--danger-bg); color: var(--danger); }
+
+    .stats-resultado {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+      max-width: 480px; margin: 32px auto;
+    }
+    .stat-r {
+      border: 1px solid var(--gray-200); border-radius: 10px; padding: 18px;
+      text-align: center;
+    }
+    .stat-r .num { font-family: 'DM Serif Display', serif; font-size: 28px; }
+    .stat-r .lbl { font-size: 12px; color: var(--gray-600); margin-top: 4px; }
+
+    .resultado-actions {
+      display: flex; gap: 10px; justify-content: center;
+      flex-wrap: wrap; margin-top: 12px; max-width: 400px; margin: 16px auto 0;
+    }
+    .resultado-actions .btn--primary { width: auto; min-width: 160px; }
+
+    /* Revision de respuestas */
+    .revision { max-width: 680px; margin: 40px auto 0; padding: 0 24px 60px; }
+    .revision h3 { font-family: 'DM Serif Display', serif; font-size: 22px; margin-bottom: 20px; }
+    .rev-item { border: 1px solid var(--gray-200); border-radius: 10px; padding: 18px 20px; margin-bottom: 12px; }
+    .rev-item.correct { border-color: #a8d5b8; background: var(--success-bg); }
+    .rev-item.incorrect { border-color: #f0b8b8; background: var(--danger-bg); }
+    .rev-item.omitted { border-color: var(--gray-200); }
+    .rev-q { font-size: 14px; font-weight: 500; margin-bottom: 10px; line-height: 1.5; }
+    .rev-answers { display: flex; flex-direction: column; gap: 5px; }
+    .rev-ans { font-size: 13px; display: flex; align-items: center; gap: 8px; }
+    .rev-ans .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .rev-ans.correct-ans .dot { background: var(--success); }
+    .rev-ans.user-wrong .dot { background: var(--danger); }
+    .rev-ans.correct-ans { color: var(--success); font-weight: 500; }
+    .rev-ans.user-wrong { color: var(--danger); }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .plans-grid { grid-template-columns: 1fr; }
+      .stats-bar { gap: 24px; }
+      .auth-card { padding: 28px 20px; }
+      .score-big { font-size: 60px; }
+    }
+
+    /* Animations */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .page.active { animation: fadeUp 0.3s ease; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════
+     LANDING
+═══════════════════════════════════ -->
+<div id="page-landing" class="page active">
+  <nav class="landing-nav">
+    <div class="container--wide">
+      <div class="logo">Magist<span>ral</span></div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <button class="btn btn--ghost btn--sm" onclick="goTo('page-login')">Iniciar sesión</button>
+        <button class="btn btn--primary btn--sm" onclick="goTo('page-registro')" style="width:auto;">Registrarse</button>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero">
+      <div class="container--wide">
+        <div class="hero-tag">Perú · Ministerio de Educación</div>
+        <h1>Prepárate para tu <em>Ascenso de Escala</em> Magisterial</h1>
+        <p>Simulacros basados en pruebas oficiales del MINEDU. Practica con el mismo formato, tiempo y dificultad del examen real.</p>
+        <div class="hero-cta">
+          <button class="btn btn--primary" onclick="goTo('page-registro')" style="min-width:200px;">Comenzar gratis</button>
+          <button class="btn btn--ghost" onclick="document.getElementById('planes').scrollIntoView({behavior:'smooth'})">Ver planes</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="stats-bar">
+      <div class="stat-item"><div class="num">+2,400</div><div class="lbl">Docentes registrados</div></div>
+      <div class="stat-item"><div class="num">840</div><div class="lbl">Preguntas en el banco</div></div>
+      <div class="stat-item"><div class="num">92%</div><div class="lbl">Tasa de aprobación</div></div>
+      <div class="stat-item"><div class="num">6</div><div class="lbl">Áreas del examen</div></div>
+    </div>
+
+    <section class="plans-section" id="planes">
+      <div class="container--wide">
+        <div class="section-label">Planes de acceso</div>
+        <h2 class="section-title">Elige tu plan</h2>
+        <p class="section-sub">Sin permanencia. Cancela cuando quieras.</p>
+        <div class="plans-grid">
+
+          <div class="plan-card" onclick="choosePlan('Básico','19')">
+            <div class="plan-name">Básico</div>
+            <div class="plan-price">S/ 19</div>
+            <div class="plan-period">por mes</div>
+            <hr class="plan-divider">
+            <ul class="plan-features">
+              <li>3 simulacros por mes</li>
+              <li>Resultados inmediatos</li>
+              <li>Sin temporizador</li>
+              <li class="locked">Historial de intentos</li>
+              <li class="locked">Práctica por área</li>
+              <li class="locked">Estadísticas avanzadas</li>
+            </ul>
+            <button class="plan-cta">Elegir básico</button>
+          </div>
+
+          <div class="plan-card featured" onclick="choosePlan('Intermedio','39')">
+            <div class="plan-badge">Popular</div>
+            <div class="plan-name">Intermedio</div>
+            <div class="plan-price">S/ 39</div>
+            <div class="plan-period">por mes</div>
+            <hr class="plan-divider">
+            <ul class="plan-features">
+              <li>Simulacros ilimitados</li>
+              <li>Temporizador oficial</li>
+              <li>Resultados con revisión</li>
+              <li>Historial de intentos</li>
+              <li class="locked">Práctica por área</li>
+              <li class="locked">Estadísticas avanzadas</li>
+            </ul>
+            <button class="plan-cta">Elegir intermedio</button>
+          </div>
+
+          <div class="plan-card" onclick="choosePlan('Completo','69')">
+            <div class="plan-name">Completo</div>
+            <div class="plan-price">S/ 69</div>
+            <div class="plan-period">por mes</div>
+            <hr class="plan-divider">
+            <ul class="plan-features">
+              <li>Todo lo del Intermedio</li>
+              <li>Práctica por área temática</li>
+              <li>Estadísticas avanzadas</li>
+              <li>Preguntas comentadas</li>
+              <li>Modo examen cronometrado</li>
+              <li>Soporte prioritario</li>
+            </ul>
+            <button class="plan-cta">Elegir completo</button>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="landing-footer">
+    <div class="container--wide">
+      <p>© 2025 Magistral · Para docentes del sector público peruano</p>
+    </div>
+  </footer>
+</div>
+
+<!-- ═══════════════════════════════════
+     LOGIN
+═══════════════════════════════════ -->
+<div id="page-login" class="page">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-logo" onclick="goTo('page-landing')" style="cursor:pointer;">Magist<span>ral</span></div>
+      <h1 class="auth-title">Bienvenido de vuelta</h1>
+      <p class="auth-sub">Ingresa con tu DNI y contraseña</p>
+
+      <div class="field">
+        <label>DNI</label>
+        <input type="text" id="login-dni" placeholder="Ej: 45678901" maxlength="8" />
+      </div>
+      <div class="field">
+        <label>Contraseña</label>
+        <input type="password" id="login-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()" />
+      </div>
+      <div class="error-msg" id="login-error">DNI o contraseña incorrectos. Inténtalo de nuevo.</div>
+
+      <button class="btn btn--primary" onclick="doLogin()">Ingresar</button>
+
+      <div class="auth-footer" style="margin-top:16px;">
+        ¿No tienes cuenta? <a onclick="goTo('page-registro')">Regístrate aquí</a>
+      </div>
+      <div class="auth-footer" style="margin-top:6px;">
+        <a onclick="goTo('page-landing')" style="color:var(--gray-600);">← Volver al inicio</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     REGISTRO
+═══════════════════════════════════ -->
+<div id="page-registro" class="page">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-logo" onclick="goTo('page-landing')" style="cursor:pointer;">Magist<span>ral</span></div>
+      <h1 class="auth-title">Crear cuenta</h1>
+      <p class="auth-sub">Empieza a prepararte hoy</p>
+
+      <div class="selected-plan-badge">
+        <div class="plan-info">
+          <div class="name" id="reg-plan-name">Plan Intermedio</div>
+          <div class="price" id="reg-plan-price">S/ 39 / mes</div>
+        </div>
+        <span class="change-link" onclick="goTo('page-landing')">Cambiar</span>
+      </div>
+
+      <div class="field">
+        <label>Nombre completo</label>
+        <input type="text" id="reg-nombre" placeholder="Ej: María López Ríos" />
+      </div>
+      <div class="field">
+        <label>DNI</label>
+        <input type="text" id="reg-dni" placeholder="8 dígitos" maxlength="8" />
+      </div>
+      <div class="field">
+        <label>Correo electrónico</label>
+        <input type="email" id="reg-email" placeholder="correo@ejemplo.com" />
+      </div>
+      <div class="field">
+        <label>Contraseña</label>
+        <input type="password" id="reg-pass" placeholder="Mínimo 8 caracteres" />
+      </div>
+      <div class="error-msg" id="reg-error">Por favor completa todos los campos correctamente.</div>
+
+      <button class="btn btn--primary" onclick="doRegistro()">Crear cuenta y continuar</button>
+
+      <div class="auth-footer">
+        ¿Ya tienes cuenta? <a onclick="goTo('page-login')">Inicia sesión</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     DASHBOARD
+═══════════════════════════════════ -->
+<div id="page-dashboard" class="page">
+  <nav class="dash-nav">
+    <div class="container--wide">
+      <div class="logo">Magist<span style="font-style:italic;color:var(--gray-600);">ral</span></div>
+      <div class="dash-user">
+        <div class="dash-avatar" id="dash-avatar">ML</div>
+        <div>
+          <div class="dash-username" id="dash-username">María López</div>
+          <div class="dash-plan-tag" id="dash-plan-tag">Intermedio</div>
+        </div>
+        <button class="btn btn--ghost btn--sm" onclick="doLogout()">Salir</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="dash-content">
+    <div class="container--wide">
+
+      <div class="dash-greeting">
+        <div class="saludo" id="dash-saludo">Buenos días</div>
+        <h2 id="dash-greeting-name">Prof. María López</h2>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="lbl">Simulacros hechos</div>
+          <div class="val" id="met-simulacros">0</div>
+          <div class="sub">este mes</div>
+        </div>
+        <div class="metric-card">
+          <div class="lbl">Puntaje promedio</div>
+          <div class="val" id="met-promedio">—</div>
+          <div class="sub">sobre 90 pts</div>
+        </div>
+        <div class="metric-card">
+          <div class="lbl">Mejor puntaje</div>
+          <div class="val" id="met-mejor">—</div>
+          <div class="sub">máximo 90 pts</div>
+        </div>
+        <div class="metric-card">
+          <div class="lbl">Preguntas respondidas</div>
+          <div class="val" id="met-preguntas">0</div>
+          <div class="sub">en total</div>
+        </div>
+      </div>
+
+      <div class="dash-section-title" style="margin-bottom:14px;">Módulos disponibles</div>
+      <div class="module-grid">
+        <div class="module-card" onclick="startSimulacro('completo')">
+          <div class="mod-icon">📋</div>
+          <h3>Simulacro completo</h3>
+          <p>60 preguntas · 3 horas · Modalidad oficial del MINEDU</p>
+          <span class="mod-tag">Disponible</span>
+        </div>
+        <div class="module-card" id="mod-practica" onclick="checkPlanAndGo('practica')">
+          <div class="lock-badge">Completo</div>
+          <div class="mod-icon">📚</div>
+          <h3>Práctica por área</h3>
+          <p>Enfócate en Comprensión Lectora, Lógica, Pedagogía y más</p>
+          <span class="mod-tag">Plan Completo</span>
+        </div>
+        <div class="module-card" id="mod-stats" onclick="checkPlanAndGo('stats')">
+          <div class="lock-badge">Completo</div>
+          <div class="mod-icon">📊</div>
+          <h3>Estadísticas avanzadas</h3>
+          <p>Análisis de errores, evolución de puntaje y áreas débiles</p>
+          <span class="mod-tag">Plan Completo</span>
+        </div>
+      </div>
+
+      <div class="historial" id="historial-section">
+        <div class="dash-section-title">Últimos simulacros</div>
+        <div class="historial-list" id="historial-list">
+          <div style="font-size:14px;color:var(--gray-600);padding:20px 0;">Aún no has realizado ningún simulacro. ¡Empieza ahora!</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SIMULACRO
+═══════════════════════════════════ -->
+<div id="page-simulacro" class="page">
+  <header class="sim-header">
+    <div class="container--wide">
+      <div class="sim-info">
+        <div class="sim-title">Simulacro Oficial</div>
+        <div class="sim-progress-text" id="sim-progress-text">Pregunta 1 de 10</div>
+      </div>
+      <div class="timer-box" id="sim-timer">03:00:00</div>
+    </div>
+  </header>
+  <div class="progress-strip">
+    <div class="progress-fill" id="sim-progress-fill" style="width:0%"></div>
+  </div>
+
+  <div class="sim-body">
+    <div class="question-area">
+      <div class="q-number" id="q-number">Pregunta 01</div>
+      <div class="q-text" id="q-text"></div>
+      <div class="options-list" id="options-list"></div>
+    </div>
+    <div class="sim-nav">
+      <button class="btn btn--ghost" id="btn-prev" onclick="prevQ()">← Anterior</button>
+      <button class="btn btn--primary" id="btn-next" onclick="nextQ()">Siguiente →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     RESULTADO
+═══════════════════════════════════ -->
+<div id="page-resultado" class="page">
+  <div class="resultado-wrap">
+    <div class="resultado-header">
+      <div class="tag">Resultado del simulacro</div>
+      <div class="score-big" id="score-big">0</div>
+      <div class="score-label">puntos sobre 90</div>
+      <div class="resultado-msg" id="resultado-msg"></div>
+    </div>
+
+    <div class="stats-resultado">
+      <div class="stat-r"><div class="num" id="r-correctas">0</div><div class="lbl">Correctas</div></div>
+      <div class="stat-r"><div class="num" id="r-incorrectas">0</div><div class="lbl">Incorrectas</div></div>
+      <div class="stat-r"><div class="num" id="r-omitidas">0</div><div class="lbl">Sin responder</div></div>
+    </div>
+
+    <div class="resultado-actions">
+      <button class="btn btn--primary" onclick="goTo('page-dashboard')">Volver al dashboard</button>
+      <button class="btn btn--ghost" onclick="startSimulacro('completo')">Repetir simulacro</button>
+    </div>
+
+    <div class="revision" id="revision-area"></div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════
+   BANCO DE PREGUNTAS
+══════════════════════════════ */
+const PREGUNTAS = [
+  {
+    q: "Según la Ley N.° 29944 (Ley de Reforma Magisterial), ¿cuántas escalas comprende la Carrera Pública Magisterial?",
+    opts: ["Seis escalas magisteriales","Siete escalas magisteriales","Ocho escalas magisteriales","Cinco escalas magisteriales"],
+    correct: 0,
+    area: "Legislación"
+  },
+  {
+    q: "¿Cuál es el puntaje mínimo aprobatorio para acceder al ascenso de escala en la Prueba Única Nacional?",
+    opts: ["60 puntos","65 puntos","70 puntos","75 puntos"],
+    correct: 1,
+    area: "Legislación"
+  },
+  {
+    q: "En el Marco del Buen Desempeño Docente, ¿cuántos dominios estructuran el perfil profesional del docente de Educación Básica?",
+    opts: ["Dos dominios","Tres dominios","Cuatro dominios","Cinco dominios"],
+    correct: 2,
+    area: "Pedagogía"
+  },
+  {
+    q: "¿Qué enfoque prioriza principalmente el Currículo Nacional de Educación Básica (CNEB) del Perú?",
+    opts: ["Enfoque conductista centrado en contenidos","Enfoque por competencias orientado al desempeño","Enfoque instruccional por objetivos","Enfoque memorístico y acumulativo"],
+    correct: 1,
+    area: "Currículo"
+  },
+  {
+    q: "Según el CNEB, ¿cuántas competencias integran el perfil de egreso de los estudiantes de Educación Básica Regular?",
+    opts: ["11 competencias","29 competencias","31 competencias","18 competencias"],
+    correct: 1,
+    area: "Currículo"
+  },
+  {
+    q: "En la evaluación formativa, ¿cuál es su principal propósito según el CNEB?",
+    opts: ["Calificar y clasificar a los estudiantes al final del proceso","Retroalimentar el aprendizaje durante el proceso para mejorarlo","Reportar el rendimiento al MINEDU al cierre del año escolar","Determinar quiénes pasan de grado y quiénes repiten"],
+    correct: 1,
+    area: "Evaluación"
+  },
+  {
+    q: "¿Cuál de los siguientes enfoques transversales es parte del CNEB vigente?",
+    opts: ["Enfoque de pensamiento crítico","Enfoque de interculturalidad crítica","Enfoque constructivista","Enfoque de aprendizaje por descubrimiento"],
+    correct: 1,
+    area: "Currículo"
+  },
+  {
+    q: "Según la Ley de Reforma Magisterial, ¿qué organismo es responsable de conducir el proceso de ascenso de escala a nivel nacional?",
+    opts: ["La Dirección Regional de Educación (DRE)","El Consejo Educativo Institucional (CONEI)","El Ministerio de Educación (MINEDU)","La UGEL correspondiente al docente"],
+    correct: 2,
+    area: "Legislación"
+  },
+  {
+    q: "En el Marco del Buen Desempeño Docente, ¿a qué dominio pertenece el desempeño 'Evalúa permanentemente el aprendizaje de acuerdo con los objetivos institucionales'?",
+    opts: ["Dominio I: Preparación para el aprendizaje","Dominio II: Enseñanza para el aprendizaje","Dominio III: Participación en la gestión escolar","Dominio IV: Desarrollo de la profesionalidad"],
+    correct: 1,
+    area: "Pedagogía"
+  },
+  {
+    q: "¿Cuál de las siguientes afirmaciones describe correctamente la retroalimentación formativa según el CNEB?",
+    opts: ["Consiste en comunicar la nota final al estudiante","Implica proporcionar información oportuna que ayude al estudiante a reflexionar sobre su proceso de aprendizaje","Se aplica únicamente al finalizar cada unidad didáctica","Es responsabilidad exclusiva del estudiante autoevaluarse"],
+    correct: 1,
+    area: "Evaluación"
+  }
+];
+
+/* ══════════════════════════════
+   ESTADO GLOBAL
+══════════════════════════════ */
+let state = {
+  user: null,
+  plan: 'Intermedio',
+  planPrice: '39',
+  currentPage: 'page-landing',
+  quiz: { current: 0, answers: {}, timer: null, timeLeft: 10800 },
+  history: []
+};
+
+/* ══════════════════════════════
+   NAVEGACIÓN
+══════════════════════════════ */
+function goTo(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(pageId).classList.add('active');
+  state.currentPage = pageId;
+  window.scrollTo(0, 0);
+}
+
+/* ══════════════════════════════
+   PLANES
+══════════════════════════════ */
+function choosePlan(name, price) {
+  state.plan = name;
+  state.planPrice = price;
+  document.getElementById('reg-plan-name').textContent = 'Plan ' + name;
+  document.getElementById('reg-plan-price').textContent = 'S/ ' + price + ' / mes';
+  goTo('page-registro');
+}
+
+/* ══════════════════════════════
+   AUTH
+══════════════════════════════ */
+function doLogin() {
+  const dni = document.getElementById('login-dni').value.trim();
+  const pass = document.getElementById('login-pass').value.trim();
+  const err = document.getElementById('login-error');
+  if (dni.length === 8 && pass.length >= 4) {
+    err.style.display = 'none';
+    state.user = { nombre: 'Docente', dni: dni, plan: state.plan };
+    loadDashboard();
+    goTo('page-dashboard');
+  } else {
+    err.style.display = 'block';
+  }
+}
+
+function doRegistro() {
+  const nombre = document.getElementById('reg-nombre').value.trim();
+  const dni = document.getElementById('reg-dni').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const pass = document.getElementById('reg-pass').value.trim();
+  const err = document.getElementById('reg-error');
+  if (!nombre || dni.length !== 8 || !email.includes('@') || pass.length < 8) {
+    err.style.display = 'block';
+    return;
+  }
+  err.style.display = 'none';
+  state.user = { nombre, dni, email, plan: state.plan };
+  loadDashboard();
+  goTo('page-dashboard');
+}
+
+function doLogout() {
+  state.user = null;
+  state.history = [];
+  goTo('page-landing');
+}
+
+/* ══════════════════════════════
+   DASHBOARD
+══════════════════════════════ */
+function loadDashboard() {
+  if (!state.user) return;
+  const nombre = state.user.nombre;
+  const initials = nombre.split(' ').map(w => w[0]).join('').substring(0, 2).toUpperCase();
+  document.getElementById('dash-avatar').textContent = initials;
+  document.getElementById('dash-username').textContent = nombre;
+  document.getElementById('dash-plan-tag').textContent = state.plan;
+  document.getElementById('dash-greeting-name').textContent = 'Prof. ' + nombre;
+
+  const h = new Date().getHours();
+  const saludo = h < 12 ? 'Buenos días,' : h < 19 ? 'Buenas tardes,' : 'Buenas noches,';
+  document.getElementById('dash-saludo').textContent = saludo;
+
+  // Lock modules por plan
+  const isPlanCompleto = state.plan === 'Completo';
+  ['mod-practica', 'mod-stats'].forEach(id => {
+    const el = document.getElementById(id);
+    if (isPlanCompleto) el.classList.remove('locked');
+    else el.classList.add('locked');
+  });
+
+  updateMetrics();
+  renderHistorial();
+}
+
+function updateMetrics() {
+  const h = state.history;
+  document.getElementById('met-simulacros').textContent = h.length;
+  if (h.length === 0) {
+    document.getElementById('met-promedio').textContent = '—';
+    document.getElementById('met-mejor').textContent = '—';
+    document.getElementById('met-preguntas').textContent = 0;
+  } else {
+    const avg = (h.reduce((a, b) => a + b.score, 0) / h.length).toFixed(1);
+    const best = Math.max(...h.map(x => x.score)).toFixed(1);
+    document.getElementById('met-promedio').textContent = avg;
+    document.getElementById('met-mejor').textContent = best;
+    document.getElementById('met-preguntas').textContent = h.length * PREGUNTAS.length;
+  }
+}
+
+function renderHistorial() {
+  const list = document.getElementById('historial-list');
+  if (state.history.length === 0) {
+    list.innerHTML = '<div style="font-size:14px;color:var(--gray-600);padding:20px 0;">Aún no has realizado ningún simulacro. ¡Empieza ahora!</div>';
+    return;
+  }
+  list.innerHTML = [...state.history].reverse().slice(0, 5).map(item => `
+    <div class="historial-item">
+      <div class="info">
+        <div class="titulo">Simulacro completo</div>
+        <div class="fecha">${item.fecha}</div>
+      </div>
+      <div class="puntaje ${parseFloat(item.score) >= 65 ? 'aprobado' : 'reprobado'}">${item.score} pts</div>
+    </div>
+  `).join('');
+}
+
+function checkPlanAndGo(mod) {
+  if (state.plan !== 'Completo') {
+    alert('Esta función está disponible solo en el Plan Completo. Actualiza tu plan para acceder.');
+    return;
+  }
+}
+
+/* ══════════════════════════════
+   SIMULACRO
+══════════════════════════════ */
+function startSimulacro(tipo) {
+  clearInterval(state.quiz.timer);
+  state.quiz = { current: 0, answers: {}, timer: null, timeLeft: 10800 };
+  goTo('page-simulacro');
+  renderQuestion();
+  startTimer();
+}
+
+function startTimer() {
+  state.quiz.timer = setInterval(() => {
+    state.quiz.timeLeft--;
+    if (state.quiz.timeLeft <= 0) {
+      clearInterval(state.quiz.timer);
+      finishQuiz();
+      return;
+    }
+    updateTimerDisplay();
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const t = state.quiz.timeLeft;
+  const h = Math.floor(t / 3600).toString().padStart(2, '0');
+  const m = Math.floor((t % 3600) / 60).toString().padStart(2, '0');
+  const s = (t % 60).toString().padStart(2, '0');
+  const box = document.getElementById('sim-timer');
+  box.textContent = h + ':' + m + ':' + s;
+  box.classList.toggle('urgent', t < 300);
+}
+
+function renderQuestion() {
+  const total = PREGUNTAS.length;
+  const i = state.quiz.current;
+  const q = PREGUNTAS[i];
+
+  document.getElementById('q-number').textContent = 'Pregunta ' + String(i + 1).padStart(2, '0') + ' · ' + q.area;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('sim-progress-text').textContent = 'Pregunta ' + (i + 1) + ' de ' + total;
+  document.getElementById('sim-progress-fill').style.width = ((i + 1) / total * 100).toFixed(0) + '%';
+
+  const opts = document.getElementById('options-list');
+  opts.innerHTML = '';
+  q.opts.forEach((opt, idx) => {
+    const isSelected = state.quiz.answers[i] === idx;
+    const btn = document.createElement('button');
+    btn.className = 'option-btn' + (isSelected ? ' selected' : '');
+    btn.innerHTML = `<span class="opt-letter">${String.fromCharCode(65 + idx)}</span>${opt}`;
+    btn.onclick = () => { state.quiz.answers[i] = idx; renderQuestion(); };
+    opts.appendChild(btn);
+  });
+
+  document.getElementById('btn-prev').style.opacity = i === 0 ? '0.3' : '1';
+  document.getElementById('btn-prev').disabled = i === 0;
+  document.getElementById('btn-next').textContent = i === total - 1 ? 'Finalizar examen' : 'Siguiente →';
+}
+
+function nextQ() {
+  const total = PREGUNTAS.length;
+  if (state.quiz.current < total - 1) {
+    state.quiz.current++;
+    renderQuestion();
+  } else {
+    clearInterval(state.quiz.timer);
+    finishQuiz();
+  }
+}
+
+function prevQ() {
+  if (state.quiz.current > 0) {
+    state.quiz.current--;
+    renderQuestion();
+  }
+}
+
+function finishQuiz() {
+  clearInterval(state.quiz.timer);
+  let correct = 0, incorrect = 0, omit = 0;
+  PREGUNTAS.forEach((q, i) => {
+    if (state.quiz.answers[i] === undefined) omit++;
+    else if (state.quiz.answers[i] === q.correct) correct++;
+    else incorrect++;
+  });
+  const score = parseFloat((correct * 1.5).toFixed(1));
+  const aprobado = score >= 65;
+
+  // Guardar en historial
+  const fecha = new Date().toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric' });
+  state.history.push({ score, fecha, correct, incorrect, omit });
+  updateMetrics();
+  renderHistorial();
+
+  // Mostrar resultado
+  document.getElementById('score-big').textContent = score;
+  document.getElementById('r-correctas').textContent = correct;
+  document.getElementById('r-incorrectas').textContent = incorrect;
+  document.getElementById('r-omitidas').textContent = omit;
+
+  const msg = document.getElementById('resultado-msg');
+  msg.className = 'resultado-msg ' + (aprobado ? 'aprobado' : 'reprobado');
+  msg.textContent = aprobado
+    ? '¡Felicidades! Superaste el puntaje mínimo aprobatorio (65 pts). Sigue practicando para llegar al máximo de 90.'
+    : 'No alcanzaste el puntaje mínimo de 65 pts esta vez. Revisa las respuestas abajo e identifica tus áreas de mejora.';
+
+  // Revisión detallada
+  const rev = document.getElementById('revision-area');
+  rev.innerHTML = '<h3>Revisión de respuestas</h3>' + PREGUNTAS.map((q, i) => {
+    const userAns = state.quiz.answers[i];
+    const isCorrect = userAns === q.correct;
+    const isOmit = userAns === undefined;
+    const cls = isOmit ? 'omitted' : isCorrect ? 'correct' : 'incorrect';
+    const answersHtml = q.opts.map((opt, idx) => {
+      let cls2 = '';
+      if (idx === q.correct) cls2 = 'correct-ans';
+      else if (idx === userAns && !isCorrect) cls2 = 'user-wrong';
+      if (!cls2) return '';
+      return `<div class="rev-ans ${cls2}"><span class="dot"></span>${String.fromCharCode(65+idx)}. ${opt}</div>`;
+    }).filter(Boolean).join('');
+    return `
+      <div class="rev-item ${cls}">
+        <div class="rev-q">${i+1}. ${q.q}</div>
+        <div class="rev-answers">${answersHtml}${isOmit ? '<div class="rev-ans" style="color:var(--gray-600)"><span class="dot" style="background:var(--gray-400)"></span>Sin responder</div>' : ''}</div>
+      </div>`;
+  }).join('');
+
+  goTo('page-resultado');
+}
+</script>
+</body>
+</html>
